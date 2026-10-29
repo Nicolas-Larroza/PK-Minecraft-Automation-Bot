@@ -1,34 +1,14 @@
 import minescript
-import time
-import random
-#useful functions for my purposes
-#player_position
-#player_hand_items
-#player_inventory
-#press_key_bind
+import random,subprocess, time, os, logging
 
-#REALLY USEFUL, however all of these can also be done with press_key_bind if I so desire
-#player_press_forward
-#player_press_backward
-#player_press_left
-#player_press_right
-#player_press_jump
-#player_press_sprint
-#player_press_sneak
-#player_press_use (right click)
-#player_press_attack (left click)
-#player_press_swap_hands (f)
-#player_press_drop
-#############################
-#player_orientation
-#player_set_orientation
-#player_get_targeted_block
-#player_get_targeted_entity
-#player_health
-#player
-#entities
-#getblock (at x,y,z)
-#Rotations (rotates on an axis with a certain number of degrees. sounds really useful, though for later)
+logger = logging.getLogger("SimpleLogger")
+logger.setLevel(logging.DEBUG)
+
+file_handler = logging.FileHandler("app.log")
+logger.addHandler(file_handler)
+
+first_chest_slot_coordinates = [660, 336]
+slot_offset = 35
 
 def farming():
     #the unnecesary, useless boolean variables are actually quite useful, it's so I can easily turn it off
@@ -44,29 +24,112 @@ def farming():
             time.sleep(1)
             minescript.player_press_attack(False)
 
-def killing_spawnees():
+class Game_state():
+    def __init__(self):
+        self.click_counter = 0
+game_state = Game_state()
+
+def killing_spawnees(game_state=game_state):
     if minescript.player_get_targeted_entity() == None:
         return
     minescript.player_get_targeted_entity()
     minescript.player_press_attack(True)
     time.sleep(random.uniform(0.03,0.07))
     minescript.player_press_attack(False)
+    game_state.click_counter += 1
 
-click_counter = 0
+def get_window_id():
+    window_id = subprocess.run(["xdotool", "search", "--name", "Minecraft"], capture_output=True)
+    logger.debug(f"window id gotten from xdotool: {window_id.stdout.decode().strip()}")
+    return window_id.stdout.decode().strip()
 
-#while True:
-#    container = minescript.container_get_items()
- #   print(minescript.container_get_items())
-#    if container != None:
-#        break
+def move_mouse_to_location(window_id, target_x, target_y):
+    current_env = os.environ.copy()
+
+    if "DISPLAY" not in current_env:
+        current_env["DISPLAY"] = ":0"
+
+    subprocess.run(["xdotool", "mousemove", "--window", window_id, str(target_x), str(target_y)], env=current_env)
+
+def click(window_id):
+    current_env = os.environ.copy()
+
+    if "DISPLAY" not in current_env:
+        current_env["DISPLAY"] = ":0"
+    subprocess.run(["xdotool", "click", "--window", window_id, "1"], env=current_env)
+
+def get_slot_coordinates(slot):
+    if slot <= 8:
+        slot_y = first_chest_slot_coordinates[1]
+        slot_x = first_chest_slot_coordinates[0] + slot_offset * slot
+        logger.debug(f"slot coordinates (if slot <= 8): {slot_x}, {slot_y}")
+        return slot_x, slot_y
+    elif slot > 8 and slot < 18:
+        slot_y = first_chest_slot_coordinates[1] + slot_offset
+        slot_x = first_chest_slot_coordinates[0] + slot_offset * (slot - 9)
+        logger.debug(f"slot coordinates (if slot > 8 < 18): {slot_x}, {slot_y}")
+        return slot_x, slot_y
+    elif slot >= 18:
+            slot_y = first_chest_slot_coordinates[1] + slot_offset * 2
+            slot_x = first_chest_slot_coordinates[0] + slot_offset * (slot - 18)
+            logger.debug(f"slot coordinates (if slot >= 18): {slot_x}, {slot_y}")
+            return slot_x, slot_y
+
+def solve_captcha(container):
+    logger.info("Starting to solve the captcha!")
+    item_ids = []
+    unique_item = []
+    the_item_slot = 0
+    curated_items = []
+    for item in container:
+        if item.slot < 27:
+            item_ids.append(item.item)
+            curated_items.append(item)
+    logger.debug(f"this is the list of item_ids after filtering for the first 26 ones: {item_ids}")
+    for item in item_ids:
+        if item != item_ids[0]:
+            unique_item.append(item)
+            logger.debug(f"Item that was different to the first Item: {item}")
+        if item != item_ids[1]:
+            unique_item.append(item)
+            logger.debug(f"Item that was different to the second Item: {item}")
+    try:
+        time.sleep(0.1)
+        if unique_item[0] == unique_item[1]:
+            logger.debug(f"apparently, {unique_item[0]} was the same as {unique_item[1]}")
+            unique_item = unique_item[0]
+        else:
+            #this is a complete spaghetti fix, but if it works, then I'll just fix it later (never)
+            #sorry future me.
+            logger.debug("the two examples of the unique items weren't the same. this means the unique item is in slot 1.")
+            unique_item = unique_item[1]
+    except IndexError as a:
+        print(f"Something went wrong, Probably couldn't find two things that we're different from the rest: {a}")
+    for item in curated_items:
+        if item.item == unique_item:
+            logger.debug(f"unique item's slot number (starting at 0): {item.slot}")
+            the_item_slot = int(item.slot)
+    window_id = get_window_id()
+    time.sleep(0.3)
+    coords = get_slot_coordinates(the_item_slot)
+    move_mouse_to_location(window_id, coords[0], coords[1])
+    time.sleep(random.uniform(1.41,2.53))
+    click(window_id)
+    print("captcha solved successfully!")
 
 #the unnecesary, useless boolean variables are actually quite useful, it's so I can easily turn it off
 condition = True
 while condition:
-    killing_spawnees()
-    click_counter += 1
-    time.sleep(random.uniform(1.2, 1.6))
+    container = minescript.container_get_items()
 
-    if click_counter % random.randint(30,55) == 0:
+    if container != None:
+        solve_captcha(container)
+    
+    killing_spawnees()
+    
+    time.sleep(random.uniform(0.29,0.37))
+
+    if game_state.click_counter % 70 == 0:
+        logger.debug(f"this is the click counter: {game_state.click_counter}")
         print("break to fool the dumb anticheat")
         time.sleep(random.uniform(3.5, 7.2))
