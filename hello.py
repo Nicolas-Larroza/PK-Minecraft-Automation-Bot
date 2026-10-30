@@ -74,48 +74,34 @@ def get_slot_coordinates(slot):
             slot_x = first_chest_slot_coordinates[0] + slot_offset * (slot - 18)
             logger.debug(f"slot coordinates (if slot >= 18): {slot_x}, {slot_y}")
             return slot_x, slot_y
-
+#there's 3 known captchas to me:
+#1: there's a bunch of items and a unique item. you must click on that unique item to solve the captcha. the unique item's name is always in green and says confirm
+#or something similar.
+#2:there's a bunch of the same item and you must click on the only one that says "confirm" or "click to confirm" or something i forgot, name's also green.
+#3: there's only one item, which also says confirm and it's name is green, and you must click it.
+#now that I think about it, I could had just looked at all the items and looked for the one that had like, the confirm sentence in it's NBT instead of doing whatever
+#I did here. OMG. sigh that's programming I guess.
 def solve_captcha(container):
-    logger.info("Starting to solve the captcha!")
-    item_ids = []
-    unique_item = []
-    the_item_slot = 0
     curated_items = []
     for item in container:
-        if item.slot < 27:
-            item_ids.append(item.item)
-            curated_items.append(item)
-    logger.debug(f"this is the list of item_ids after filtering for the first 26 ones: {item_ids}")
-    for item in item_ids:
-        if item != item_ids[0]:
-            unique_item.append(item)
-            logger.debug(f"Item that was different to the first Item: {item}")
-        if item != item_ids[1]:
-            unique_item.append(item)
-            logger.debug(f"Item that was different to the second Item: {item}")
-    try:
-        time.sleep(0.1)
-        if unique_item[0] == unique_item[1]:
-            logger.debug(f"apparently, {unique_item[0]} was the same as {unique_item[1]}")
-            unique_item = unique_item[0]
-        else:
-            #this is a complete spaghetti fix, but if it works, then I'll just fix it later (never)
-            #sorry future me.
-            logger.debug("the two examples of the unique items weren't the same. this means the unique item is in slot 1.")
-            unique_item = unique_item[1]
-    except IndexError as a:
-        print(f"Something went wrong, Probably couldn't find two things that we're different from the rest: {a}")
+            if item.slot < 27:
+                curated_items.append(item)
     for item in curated_items:
-        if item.item == unique_item:
-            logger.debug(f"unique item's slot number (starting at 0): {item.slot}")
-            the_item_slot = int(item.slot)
+        nbt = str(item.nbt)
+        x = nbt.find("not afk and are legally grinding")
+        if x != -1:
+            item_to_click = item
+            break
     window_id = get_window_id()
     time.sleep(0.3)
-    coords = get_slot_coordinates(the_item_slot)
+    coords = get_slot_coordinates(item_to_click.slot)
     move_mouse_to_location(window_id, coords[0], coords[1])
     time.sleep(random.uniform(1.41,2.53))
     click(window_id)
     print("captcha solved successfully!")
+    logger.debug(str(curated_items))
+
+
 
 #the unnecesary, useless boolean variables are actually quite useful, it's so I can easily turn it off
 condition = True
@@ -123,6 +109,7 @@ while condition:
     container = minescript.container_get_items()
 
     if container != None:
+        time.sleep(0.2)
         solve_captcha(container)
     
     killing_spawnees()
