@@ -65,7 +65,7 @@ def click(window_id):
         current_env["DISPLAY"] = ":0"
     subprocess.run(["xdotool", "click", "--window", window_id, "1"], env=current_env)
 
-def get_slot_coordinates_legacy(slot):
+def get_slot_coordinates(slot):
     if slot <= 8:
         slot_y = first_chest_slot_coordinates[1]
         slot_x = first_chest_slot_coordinates[0] + slot_offset * slot
