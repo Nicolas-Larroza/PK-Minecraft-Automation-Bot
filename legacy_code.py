@@ -42,3 +42,19 @@ def solve_captcha_legacy(container):
     time.sleep(random.uniform(1.41,2.53))
     click(window_id)
     print("captcha solved successfully!")
+
+def get_slot_coordinates_legacy(slot):
+    if slot <= 8:
+        slot_y = first_chest_slot_coordinates[1]
+        slot_x = first_chest_slot_coordinates[0] + slot_offset * slot
+        logger.debug(f"slot coordinates (if slot <= 8): {slot_x}, {slot_y}")
+        return slot_x, slot_y
+    elif slot > 8 and slot < 18:
+        slot_y = first_chest_slot_coordinates[1] + slot_offset
+        slot_x = first_chest_slot_coordinates[0] + slot_offset * (slot - 9)
+        logger.debug(f"slot coordinates (if slot > 8 < 18): {slot_x}, {slot_y}")
+        return slot_x, slot_y
+    elif slot >= 18:
+            slot_y = first_chest_slot_coordinates[1] + slot_offset * 2
+            slot_x = first_chest_slot_coordinates[0] + slot_offset * (slot - 18)
+            logger.debug(f"slot coordinates (if slot >= 18): {slot_x}, {slot_y}")
