@@ -7,7 +7,8 @@ logger.setLevel(logging.DEBUG)
 file_handler = logging.FileHandler("app.log")
 logger.addHandler(file_handler)
 
-first_chest_slot_coordinates = [660, 336]
+first_chest_slot_coordinates_single = [656, 337]
+first_chest_slot_coordinates_double = [659, 282]
 slot_offset = 35
 
 def farming():
@@ -39,11 +40,26 @@ minecraft_information = Minecraft_information()
 def killing_spawnees(game_state=game_state):
     if minescript.player_get_targeted_entity() == None:
         return
-    minescript.player_get_targeted_entity()
     minescript.player_press_attack(True)
     time.sleep(random.uniform(0.03,0.07))
     minescript.player_press_attack(False)
     game_state.click_counter += 1
+
+def is_double_chest():
+    """_summary_
+
+    it returning 0 means double chest.
+    it returning 1 means single chest.
+    """
+    container =minescript.container_get_items()
+    if container != None:
+        time.sleep(0.3)
+        print([item.slot for item in container])
+        max_slot = max([item.slot for item in container])
+    if max_slot > 62:
+        return True
+    else:
+        return False
 
 def get_window_id():
     window_id = subprocess.run(["xdotool", "search", "--name", "Minecraft"], capture_output=True)
@@ -66,21 +82,26 @@ def click(window_id):
     subprocess.run(["xdotool", "click", "--window", window_id, "1"], env=current_env)
 
 def get_slot_coordinates(slot):
-    if slot <= 8:
-        slot_y = first_chest_slot_coordinates[1]
-        slot_x = first_chest_slot_coordinates[0] + slot_offset * slot
-        logger.debug(f"slot coordinates (if slot <= 8): {slot_x}, {slot_y}")
-        return slot_x, slot_y
-    elif slot > 8 and slot < 18:
-        slot_y = first_chest_slot_coordinates[1] + slot_offset
-        slot_x = first_chest_slot_coordinates[0] + slot_offset * (slot - 9)
-        logger.debug(f"slot coordinates (if slot > 8 < 18): {slot_x}, {slot_y}")
-        return slot_x, slot_y
-    elif slot >= 18:
-            slot_y = first_chest_slot_coordinates[1] + slot_offset * 2
-            slot_x = first_chest_slot_coordinates[0] + slot_offset * (slot - 18)
-            logger.debug(f"slot coordinates (if slot >= 18): {slot_x}, {slot_y}")
-            return slot_x, slot_y
+    if is_double_chest():
+        first_chest_slot_coordinates = first_chest_slot_coordinates_double
+
+    else:
+        first_chest_slot_coordinates = first_chest_slot_coordinates_single
+        print("chest is single chest")
+    column_number = slot % 9
+    row_number = slot // 9
+    slot_x = first_chest_slot_coordinates[0] + (slot_offset * column_number)
+    slot_y = first_chest_slot_coordinates[1] + (slot_offset * row_number)
+    return slot_x, slot_y
+
+def close_container():
+    window_id = get_window_id()
+    current_env = os.environ.copy()
+    if "DISPLAY" not in current_env:
+        current_env["DISPLAY"] = ":0"
+    
+    
+    subprocess.run(["xdotool", "key", "--window", window_id, "Escape"], env=current_env)
 
 def find_text_in_item_nbt_in_container(container_slot_limit, container, text_to_search):
     curated_items = []
@@ -99,7 +120,7 @@ def click_on_item(item_to_click):
     time.sleep(0.3)
     coords = get_slot_coordinates(item_to_click.slot)
     move_mouse_to_location(window_id, coords[0], coords[1])
-    time.sleep(random.uniform(1.41,2.53))
+    time.sleep(random.uniform(0.30,1))
     click(window_id)
 
 def solve_captcha(container):
@@ -127,8 +148,9 @@ def is_item_about_to_break(name):
         if "minecraft:damage" in string:
             item_damage = string
     if item_damage == "":
-        raise Exception("Item searched with function is_item_about_to_break is not an item with durability, such as a tool or piece of armor.")
-
+        #this could also happen if for some reason you use it on an item with no durability, but yk i trust you not to do
+        #something so damn stupid
+        return False
     item_damage = item_damage.split(":")
     item_damage = int(item_damage[2])
     if item_damage > (0.9 * minecraft_information.item_max_damage[name]):
@@ -137,14 +159,24 @@ def is_item_about_to_break(name):
         return False
 
 def repair_sword():
-    if not is_item_about_to_break("diamond_sword"):
+    if is_item_about_to_break("diamond_sword"):
         minescript.chat("/shop")
         time.sleep(1)
         item_to_click = find_text_in_item_nbt_in_container(54, minescript.container_get_items(), "Switch Menus")
+        for i in range(0,3):
+            click_on_item(item_to_click)
+        time.sleep(1)
+        item_to_click = find_text_in_item_nbt_in_container(54, minescript.container_get_items(), "Restore damaged equipment")
         click_on_item(item_to_click)
-repair_sword()
+        time.sleep(1)
+        item_to_click = find_text_in_item_nbt_in_container(54, minescript.container_get_items(), "Weapons")
+        click_on_item(item_to_click)
+        time.sleep(1)
+        close_container()
+
+
 #the unnecesary, useless boolean variables are actually quite useful, it's so I can easily turn it off
-condition = False
+condition = True
 try:
     while condition:
         container = minescript.container_get_items()
@@ -157,6 +189,8 @@ try:
         
         time.sleep(random.uniform(0.29,0.37))
 
+        if game_state.click_counter % 30 == 0:
+            repair_sword()
         if game_state.click_counter % 70 == 0:
             logger.debug(f"this is the click counter: {game_state.click_counter}")
             print("break to fool the dumb anticheat")
