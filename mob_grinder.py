@@ -104,6 +104,7 @@ def close_container():
     subprocess.run(["xdotool", "key", "--window", window_id, "Escape"], env=current_env)
 
 def find_text_in_item_nbt_in_container(container_slot_limit, container, text_to_search):
+    time.sleep(1)
     curated_items = []
     for item in container:
             if item.slot < container_slot_limit:
@@ -176,25 +177,25 @@ def repair_sword():
 
 
 #the unnecesary, useless boolean variables are actually quite useful, it's so I can easily turn it off
-condition = True
-try:
-    while condition:
-        container = minescript.container_get_items()
+if __name__ == "__main__":
+    condition = True
+    try:
+        while condition:
+            container = minescript.container_get_items()
+            if container != None:
+                time.sleep(0.2)
+                solve_captcha(container)
+                time.sleep(0.3)
+            killing_spawnees()
+            
+            time.sleep(random.uniform(0.29,0.37))
 
-        if container != None:
-            time.sleep(0.2)
-            solve_captcha(container)
-            time.sleep(0.3)
-        killing_spawnees()
-        
-        time.sleep(random.uniform(0.29,0.37))
-
-        if game_state.click_counter % 30 == 0:
-            repair_sword()
-        if game_state.click_counter % 70 == 0:
-            logger.debug(f"this is the click counter: {game_state.click_counter}")
-            print("break to fool the dumb anticheat")
-            time.sleep(random.uniform(3.5, 7.2))
-except Exception as e:
-    logger.exception("The script crashed due to an unhandled exception:")
-    print("❌ Script crashed! Check app.log for details.")
+            if game_state.click_counter % 30 == 0:
+                repair_sword()
+            if game_state.click_counter % 70 == 0:
+                logger.debug(f"this is the click counter: {game_state.click_counter}")
+                print("break to fool the dumb anticheat")
+                time.sleep(random.uniform(3.5, 7.2))
+    except Exception as e:
+        logger.exception("The script crashed due to an unhandled exception:")
+        print("❌ Script crashed! Check app.log for details.")
