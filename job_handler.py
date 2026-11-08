@@ -1,5 +1,5 @@
 import minescript, time, random
-from mob_grinder import find_text_in_item_nbt_in_container, click_on_item
+from Library.tools import find_text_in_item_nbt_in_container, click_on_item
 
 def join_OPskyblock():
     time.sleep(3)
@@ -17,9 +17,9 @@ minescript.echo("Started Job Handler")
 
 while True:
     time.sleep(3)
-    if "peaceful" in minescript.world_info().difficulty:
+    if "Right click the compass" in str(minescript.get_scoreboard().entries):
         join_OPskyblock()
-
+        
     else:
         time.sleep(3)
         minescript.execute("\\pk_bot/mob_grinder")
