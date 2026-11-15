@@ -17,6 +17,7 @@ minescript.echo("Started Job Handler")
 
 while True:
     time.sleep(3)
+    #Remember, whether a 
     if "Right click the compass" in str(minescript.get_scoreboard().entries):
         join_OPskyblock()
         

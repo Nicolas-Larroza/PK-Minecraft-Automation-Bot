@@ -92,6 +92,7 @@ def repair_sword():
 if __name__ == "__main__":
     condition = True
     print("Mob Grinder Job started")
+    logger.info(f"Started grinding at \n {time.asctime()}")
     try:
         while condition:
             container = minescript.container_get_items()
@@ -111,4 +112,5 @@ if __name__ == "__main__":
                 time.sleep(random.uniform(3.5, 7.2))
     except Exception as e:
         logger.exception("The script crashed due to an unhandled exception:")
+        logger.info(f"crashed at: \n {time.asctime()}")
         print("❌ Script crashed! Check app.log for details.")
