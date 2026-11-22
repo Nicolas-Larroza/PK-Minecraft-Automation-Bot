@@ -38,7 +38,7 @@ def killing_spawnees(game_state=game_state):
 
 def solve_captcha(container):
     item_to_click = find_text_in_item_nbt_in_container(27, container, "not afk and are legally grinding")
-    click_on_item(item_to_click)
+    click_on_item(item_to_click.slot)
     print("captcha solved successfully!")
 
 def get_item_information(name):
@@ -76,14 +76,16 @@ def repair_sword():
         minescript.chat("/shop")
         time.sleep(1)
         item_to_click = find_text_in_item_nbt_in_container(54, minescript.container_get_items(), "Switch Menus")
+        #this is to switch menus to the repairer
         for i in range(0,3):
-            click_on_item(item_to_click)
+            time.sleep(1)
+            click_on_item(item_to_click.slot)
         time.sleep(1)
         item_to_click = find_text_in_item_nbt_in_container(54, minescript.container_get_items(), "Restore damaged equipment")
-        click_on_item(item_to_click)
+        click_on_item(item_to_click.slot)
         time.sleep(1)
         item_to_click = find_text_in_item_nbt_in_container(54, minescript.container_get_items(), "Weapons")
-        click_on_item(item_to_click)
+        click_on_item(item_to_click.slot)
         time.sleep(1)
         close_container()
 

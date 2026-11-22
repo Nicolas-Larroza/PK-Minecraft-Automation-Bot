@@ -1,24 +1,13 @@
 import time, subprocess, os, random, minescript #type: ignore
 from .game_variables import first_chest_slot_coordinates_double, first_chest_slot_coordinates_single, slot_offset
+from java import JavaClass #type:ignore
+Minecraft = JavaClass("net.minecraft.client.Minecraft")
+containerInput = JavaClass("net.minecraft.world.inventory.ContainerInput")
+minecraft = Minecraft.getInstance()
 
-def get_window_id():
-    window_id = subprocess.run(["xdotool", "search", "--name", "Minecraft"], capture_output=True)
-    return window_id.stdout.decode().strip()
-
-def move_mouse_to_location(window_id, target_x, target_y):
-    current_env = os.environ.copy()
-
-    if "DISPLAY" not in current_env:
-        current_env["DISPLAY"] = ":0"
-
-    subprocess.run(["xdotool", "mousemove", "--window", window_id, str(target_x), str(target_y)], env=current_env)
-
-def click(window_id):
-    current_env = os.environ.copy()
-
-    if "DISPLAY" not in current_env:
-        current_env["DISPLAY"] = ":0"
-    subprocess.run(["xdotool", "click", "--window", window_id, "1"], env=current_env)
+def click_on_item(slot):
+    #the 0 after slot means left click
+    minecraft.gameMode.handleContainerInput(minecraft.player.containerMenu.containerId, slot, 0, containerInput.PICKUP, minecraft.player)
 
 def is_double_chest():
     container =minescript.container_get_items()
@@ -45,23 +34,7 @@ def get_slot_coordinates(slot):
     return slot_x, slot_y
 
 def close_container():
-    window_id = get_window_id()
-    current_env = os.environ.copy()
-    if "DISPLAY" not in current_env:
-        current_env["DISPLAY"] = ":0"
-    
-    
-    subprocess.run(["xdotool", "key", "--window", window_id, "Escape"], env=current_env)
-
-
-
-def click_on_item(item_to_click):
-    window_id = get_window_id()
-    time.sleep(0.3)
-    coords = get_slot_coordinates(item_to_click.slot)
-    move_mouse_to_location(window_id, coords[0], coords[1])
-    time.sleep(random.uniform(0.30,1))
-    click(window_id)
+    minecraft.player.closeContainer()
 
 def find_text_in_item_nbt_in_container(container_slot_limit, container, text_to_search):
     time.sleep(1)
