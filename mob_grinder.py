@@ -4,22 +4,6 @@ from Library.logger import info_log, logger
 from Library.game_variables import Minecraft_information, Game_state
 from Library.tools import find_text_in_item_nbt_in_container, click_on_item, close_container
 
-
-
-def farming():
-    #the unnecesary, useless boolean variables are actually quite useful, it's so I can easily turn it off
-    loop = True
-    #I know I shouldn't be running the While loop here, I'm just making sure this code doesn't run
-    #because I won't be using it for a bit
-    while loop==True:
-        minescript.player_press_right(True)
-        targeted_block = minescript.player_get_targeted_block()
-        if targeted_block.type == "minecraft:player_head[powered=false,rotation=4]":
-            minescript.player_press_right(False)
-            minescript.player_press_attack(True)
-            time.sleep(1)
-            minescript.player_press_attack(False)
-
 game_state = Game_state()
 minecraft_information = Minecraft_information()
 
