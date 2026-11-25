@@ -32,12 +32,16 @@ def killing_spawnees(game_state=game_state):
     game_state.click_counter += 1
 
 def solve_captcha():
-    info_log("starting to solve captcha")
-    item_to_click = find_text_in_item_nbt_in_container(27,"not afk and are legally grinding")
-    if item_to_click is None:
-        return
+    info_log("[solve_captcha]")
+    found_item = False
+    while not found_item:
+        item_to_click = find_text_in_item_nbt_in_container(27,"not afk and are legally grinding")
+        if item_to_click is not None:
+            found_item = True
+        else:
+            time.sleep(1)
     click_on_item(item_to_click.slot)
-    info_log("captcha solved successfully!")
+    info_log("[Exited solve_captcha]")
 
 def get_item_information(name):
     inv = minescript.player_inventory()
@@ -87,14 +91,11 @@ def repair_sword():
         time.sleep(1)
         close_container()
 
-
-#the unnecesary, useless boolean variables are actually quite useful, it's so I can easily turn it off
 if __name__ == "__main__":
-    condition = True
     info_log("Mob Grinder Job started")
     logger.info(f"Started grinding at \n {time.asctime()}")
     try:
-        while condition:
+        while True:
             container = minescript.container_get_items()
             if container != None:
                 time.sleep(0.2)
@@ -107,7 +108,6 @@ if __name__ == "__main__":
             if game_state.click_counter % 30 == 0:
                 repair_sword()
             if game_state.click_counter % 70 == 0:
-                logger.debug(f"this is the click counter: {game_state.click_counter}")
                 info_log("break to fool the dumb anticheat")
                 time.sleep(random.uniform(3.5, 7.2))
     except Exception as e:
