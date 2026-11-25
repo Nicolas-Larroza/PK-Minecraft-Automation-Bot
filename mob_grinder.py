@@ -1,13 +1,8 @@
 import minescript # type: ignore
-import random,subprocess, time, os, logging
+import random,subprocess, time, os
+from Library.logger import info_log, logger
 from Library.game_variables import Minecraft_information, Game_state
 from Library.tools import find_text_in_item_nbt_in_container, click_on_item, close_container
-
-logger = logging.getLogger("SimpleLogger")
-logger.setLevel(logging.DEBUG)
-
-file_handler = logging.FileHandler("app.log")
-logger.addHandler(file_handler)
 
 
 
@@ -36,10 +31,13 @@ def killing_spawnees(game_state=game_state):
     minescript.player_press_attack(False)
     game_state.click_counter += 1
 
-def solve_captcha(container):
-    item_to_click = find_text_in_item_nbt_in_container(27, container, "not afk and are legally grinding")
+def solve_captcha():
+    info_log("starting to solve captcha")
+    item_to_click = find_text_in_item_nbt_in_container(27,"not afk and are legally grinding")
+    if item_to_click is None:
+        return
     click_on_item(item_to_click.slot)
-    print("captcha solved successfully!")
+    info_log("captcha solved successfully!")
 
 def get_item_information(name):
     inv = minescript.player_inventory()
@@ -75,16 +73,16 @@ def repair_sword():
     if is_item_about_to_break("diamond_sword"):
         minescript.chat("/shop")
         time.sleep(1)
-        item_to_click = find_text_in_item_nbt_in_container(54, minescript.container_get_items(), "Switch Menus")
+        item_to_click = find_text_in_item_nbt_in_container(54, "Switch Menus")
         #this is to switch menus to the repairer
         for i in range(0,3):
             time.sleep(1)
             click_on_item(item_to_click.slot)
         time.sleep(1)
-        item_to_click = find_text_in_item_nbt_in_container(54, minescript.container_get_items(), "Restore damaged equipment")
+        item_to_click = find_text_in_item_nbt_in_container(54, "Restore damaged equipment")
         click_on_item(item_to_click.slot)
         time.sleep(1)
-        item_to_click = find_text_in_item_nbt_in_container(54, minescript.container_get_items(), "Weapons")
+        item_to_click = find_text_in_item_nbt_in_container(54, "Weapons")
         click_on_item(item_to_click.slot)
         time.sleep(1)
         close_container()
@@ -93,14 +91,14 @@ def repair_sword():
 #the unnecesary, useless boolean variables are actually quite useful, it's so I can easily turn it off
 if __name__ == "__main__":
     condition = True
-    print("Mob Grinder Job started")
+    info_log("Mob Grinder Job started")
     logger.info(f"Started grinding at \n {time.asctime()}")
     try:
         while condition:
             container = minescript.container_get_items()
             if container != None:
                 time.sleep(0.2)
-                solve_captcha(container)
+                solve_captcha()
                 time.sleep(0.3)
             killing_spawnees()
             
@@ -110,9 +108,9 @@ if __name__ == "__main__":
                 repair_sword()
             if game_state.click_counter % 70 == 0:
                 logger.debug(f"this is the click counter: {game_state.click_counter}")
-                print("break to fool the dumb anticheat")
+                info_log("break to fool the dumb anticheat")
                 time.sleep(random.uniform(3.5, 7.2))
     except Exception as e:
         logger.exception("The script crashed due to an unhandled exception:")
         logger.info(f"crashed at: \n {time.asctime()}")
-        print("❌ Script crashed! Check app.log for details.")
+        info_log("❌ Script crashed! Check app.log for details.")

@@ -9,7 +9,7 @@ def join_OPskyblock():
     time.sleep(3)
     container = minescript.container_get_items()
     time.sleep(1)
-    item_to_click = find_text_in_item_nbt_in_container(54, container, "OpSkyBlock")
+    item_to_click = find_text_in_item_nbt_in_container(54, "OpSkyBlock")
     time.sleep(2)
     click_on_item(item_to_click)
 
