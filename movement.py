@@ -1,5 +1,6 @@
 import minescript, time
 from Library.logger import info_log, logger
+import math
 #goal #1: move forward x blocks.
 #how I could do it:
 #get player position
@@ -13,13 +14,13 @@ def position():
     return minescript.player_position()
 
 def  walk_forward(blocks):
+    print(f"here em blocks {blocks}")
     starting_position = position()
     while True:
         current_position = position()
         minescript.player_press_forward(True)
         for index in range(0,3):
             blocks_moved = starting_position[index] - current_position[index]
-            print(blocks_moved)
             if abs(blocks_moved) >= blocks:
                 minescript.player_press_forward(False)
                 print("we got there!")
@@ -47,18 +48,54 @@ def block_region_magic(block_to_search):
     return blocks_found
 
 def find_closest_block(blocks):
-    player_position = position()
+    px,py,pz = map(math.floor,position())
     index_of_blocks = []
     for n in range(0, len(blocks)):
         x = blocks[n][0]
         y = blocks[n][1]
         z = blocks[n][2]
-        bx = x - int(player_position[0])
-        by = y - int(player_position[1])
-        bz = z - int(player_position[2])
+        bx = x - px
+        by = y - py
+        bz = z - pz
         closeness_index = (abs(bx)+abs(by)+abs(bz),[x,y,z])
         index_of_blocks.append(closeness_index)
     return min(index_of_blocks)
 
+def turn_to_block(coordinates):
+    minescript.player_look_at(*coordinates)
+
+def block_difference_with_player_position(block):
+    px,py,pz = map(math.floor,position())
+    x = block[0]
+    y = block[1]
+    z = block[2]
+    bx = x - px
+    by = y - py
+    bz = z - pz
+    return [abs(bx),abs(by),abs(bz)]
+
+def extract_y(coordinates):
+    coordinates = [coordinates[0], coordinates[2]]
+    return coordinates
+
+def is_path_diagonal(coordinates):
+    non_zeros = 0
+    print(coordinates)
+    coordinates = extract_y(coordinates)
+    print(coordinates)
+    for coordinate in coordinates:
+        if coordinate != 0:
+            non_zeros += 1
+    print(non_zeros)
+    if non_zeros > 1:
+        return True
+    return False
+
 blocks = block_region_magic("iron_ore")
-print(find_closest_block(blocks))
+block_to_mine = find_closest_block(blocks)
+turn_to_block(block_to_mine[1])
+time.sleep(1)
+print(is_path_diagonal(block_difference_with_player_position(block_to_mine[1])))
+print(block_to_mine[0]-3)
+print(block_difference_with_player_position(block_to_mine[1]))
+walk_forward(max(extract_y(block_difference_with_player_position(block_to_mine[1])))-3)
