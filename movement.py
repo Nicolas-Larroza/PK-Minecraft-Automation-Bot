@@ -62,7 +62,8 @@ def find_closest_block(blocks):
     return min(index_of_blocks)
 
 def turn_to_block(coordinates):
-    minescript.player_look_at(*coordinates)
+    x,y,z = coordinates
+    minescript.player_look_at(x+0.5,y+0.5,z+0.5)
 
 def block_difference_with_player_position(block):
     px,py,pz = map(math.floor,position())
@@ -91,11 +92,22 @@ def is_path_diagonal(coordinates):
         return True
     return False
 
+def walk_towards_block(block):
+    block = block_difference_with_player_position(block)
+    block = extract_y(block)
+    block = max(block)
+    walk_forward(block - 3)
 blocks = block_region_magic("iron_ore")
-block_to_mine = find_closest_block(blocks)
-turn_to_block(block_to_mine[1])
-time.sleep(1)
-print(is_path_diagonal(block_difference_with_player_position(block_to_mine[1])))
-print(block_to_mine[0]-3)
-print(block_difference_with_player_position(block_to_mine[1]))
-walk_forward(max(extract_y(block_difference_with_player_position(block_to_mine[1])))-3)
+
+
+
+while True:
+    blocks = block_region_magic("iron_ore")
+    time.sleep(1)
+    block_to_mine = find_closest_block(blocks)
+    turn_to_block(block_to_mine[1])
+    walk_towards_block(block_to_mine[1])
+    turn_to_block(block_to_mine[1])
+    minescript.player_press_attack(True)
+    time.sleep(0.2)
+    minescript.player_press_attack(False)
