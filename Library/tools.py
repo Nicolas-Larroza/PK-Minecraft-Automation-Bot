@@ -37,7 +37,7 @@ def get_slot_coordinates(slot):
 def close_container():
     minecraft.player.closeContainer()
 
-def find_text_in_item_nbt_in_container(container_slot_limit, text_to_search):
+def   find_text_in_item_nbt_in_container(container_slot_limit, text_to_search):
     info_log("[find_text_in_item_nbt_in_container]")
     curated_items = []
     item_to_click = None
