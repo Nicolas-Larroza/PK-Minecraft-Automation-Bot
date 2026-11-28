@@ -99,8 +99,16 @@ def walk_towards_block(block):
     walk_forward(block - 3)
 blocks = block_region_magic("iron_ore")
 
-
-
+def break_block(block_type):
+    # TODO: handle case where player looks away mid-swing (target becomes None)
+    if minescript.player_get_targeted_block(max_distance = 4.5) is None:
+        return False, "NO_BLOCK_IN_REACH"
+    #block.type being a string
+    minescript.player_press_attack(True)
+    while True:
+        if block_type not in minescript.player_get_targeted_block().type:
+            break
+    minescript.player_press_attack(False)
 while True:
     blocks = block_region_magic("iron_ore")
     time.sleep(1)
@@ -108,6 +116,4 @@ while True:
     turn_to_block(block_to_mine[1])
     walk_towards_block(block_to_mine[1])
     turn_to_block(block_to_mine[1])
-    minescript.player_press_attack(True)
-    time.sleep(0.2)
-    minescript.player_press_attack(False)
+    break_block("iron_ore")
