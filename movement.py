@@ -1,6 +1,7 @@
 import minescript, time
 from Library.logger import info_log, logger
 import math
+from mouse_movement import coords_to_yaw_and_pitch, look_at
 #goal #1: move forward x blocks.
 #how I could do it:
 #get player position
@@ -61,10 +62,6 @@ def find_closest_block(blocks):
         index_of_blocks.append(closeness_index)
     return min(index_of_blocks)
 
-def turn_to_block(coordinates):
-    x,y,z = coordinates
-    minescript.player_look_at(x+0.5,y+0.5,z+0.5)
-
 def block_difference_with_player_position(block):
     px,py,pz = map(math.floor,position())
     x = block[0]
@@ -113,7 +110,7 @@ while True:
     blocks = block_region_magic("iron_ore")
     time.sleep(1)
     block_to_mine = find_closest_block(blocks)
-    turn_to_block(block_to_mine[1])
+    look_at(block_to_mine[1])
     walk_towards_block(block_to_mine[1])
-    turn_to_block(block_to_mine[1])
+    look_at(block_to_mine[1])
     break_block("iron_ore")
