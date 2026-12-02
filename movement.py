@@ -60,8 +60,11 @@ def find_closest_block(blocks):
         bz = z - pz
         closeness_index = (abs(bx)+abs(by)+abs(bz),[x,y,z])
         index_of_blocks.append(closeness_index)
-    return min(index_of_blocks)
-
+    try:
+        return min(index_of_blocks)
+    except ValueError:
+        print("No blocks found")
+        exit()
 def block_difference_with_player_position(block):
     px,py,pz = map(math.floor,position())
     x = block[0]
@@ -103,7 +106,11 @@ def break_block(block_type):
     #block.type being a string
     minescript.player_press_attack(True)
     while True:
-        if block_type not in minescript.player_get_targeted_block().type:
+        targeted_block = minescript.player_get_targeted_block()
+        try:
+            if block_type not in targeted_block.type:
+                break
+        except AttributeError:
             break
     minescript.player_press_attack(False)
 while True:
