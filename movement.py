@@ -1,5 +1,6 @@
 import minescript, time
 from Library.logger import info_log, logger
+from Library.tools import end_self
 import math
 from mouse_movement import coords_to_yaw_and_pitch, look_at
 #goal #1: move forward x blocks.
@@ -64,7 +65,7 @@ def find_closest_block(blocks):
         return min(index_of_blocks)
     except ValueError:
         print("No blocks found")
-        
+        end_self()
 def block_difference_with_player_position(block):
     px,py,pz = map(math.floor,position())
     x = block[0]
