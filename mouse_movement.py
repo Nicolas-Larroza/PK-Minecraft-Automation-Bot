@@ -18,20 +18,45 @@ def coords_to_yaw_and_pitch(target_x,target_y,target_z):
     pitch = -math.degrees(math.atan2(dy, horizontal_dist))
     
     return yaw, pitch
+#TODO: use modulo instead to make function better or smth
+def get_orientation_inside_range(current_yaw):
+    while abs(current_yaw) > 360:
+        if current_yaw < 0:
+            current_yaw += 360
+        elif current_yaw > 0:
+            current_yaw -= 360
+        
+    return current_yaw
 #TODO: Fix.
 #HAHAHAHHAHA
 #well actually, I'll help you heheheh
 #you need to fix the fact it's so damn slow. when the target is very far away, you speed up. say 1 movement per tick
 def look_at(coordinates):
+    print("starting to look at")
     x,y,z = coordinates
     x += 0.5
     y += 0.5
     z += 0.5
     target_yaw, target_pitch = coords_to_yaw_and_pitch(x,y,z)
+    
     movement_per_tick = 0.4
+    #TODO: 
     current_yaw, current_pitch = minescript.player_orientation()
     while int(target_yaw) != int(current_yaw) or int(target_pitch) != int(current_pitch):
+        ####################################################################################
+        distance = abs(target_yaw - current_yaw)
+        if distance > 10:
+            movement_per_tick = 1
+        elif distance > 0.1:
+            movement_per_tick = 0.6
+        else:
+            movement_per_tick = 0.1
+        ####################################################################################
         current_yaw, current_pitch = minescript.player_orientation()
+        print(current_yaw)
+        print(current_pitch)
+        current_yaw = get_orientation_inside_range(current_yaw)
+        ####################################################################################
         if target_yaw - current_yaw > 0:
             yaw_movement = movement_per_tick
         else:
@@ -40,7 +65,12 @@ def look_at(coordinates):
             pitch_movement = movement_per_tick
         else:
             pitch_movement = -movement_per_tick
+        ####################################################################################
+        print(f"yaw - target_yaw = {target_yaw-current_yaw}")
         print(f"target yaw:{target_yaw}, target pitch:{target_pitch}, current yaw: {current_yaw}, current pitch: {current_pitch}")
-        current_pitch += pitch_movement
-        current_yaw += yaw_movement
+        if int(target_yaw) != int(current_yaw):
+            current_yaw += yaw_movement
+            
+        if int(target_pitch) != int(current_pitch):
+            current_pitch += pitch_movement
         minescript.player_set_orientation(current_yaw, current_pitch)

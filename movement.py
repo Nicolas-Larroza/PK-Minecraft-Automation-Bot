@@ -64,7 +64,7 @@ def find_closest_block(blocks):
         return min(index_of_blocks)
     except ValueError:
         print("No blocks found")
-        exit()
+        
 def block_difference_with_player_position(block):
     px,py,pz = map(math.floor,position())
     x = block[0]

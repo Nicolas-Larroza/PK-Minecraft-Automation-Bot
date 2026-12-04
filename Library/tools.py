@@ -62,3 +62,9 @@ def   find_text_in_item_nbt_in_container(container_slot_limit, text_to_search):
                 break
     info_log("[Exiting find_text_in_item_nbt_in_container]")
     return item_to_click
+
+def end_self():
+    job_list = minescript.job_info()
+    for job in job_list:
+        if job.self:
+            minescript.execute(f"\\killjob {job.job_id}")
