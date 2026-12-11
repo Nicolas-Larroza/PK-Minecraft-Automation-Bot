@@ -100,9 +100,11 @@ def walk_towards_block(block):
     walk_forward(block - 3)
 blocks = block_region_magic("iron_ore")
 
+
+
 def break_block(block_type):
     # TODO: handle case where player looks away mid-swing (target becomes None)
-    if minescript.player_get_targeted_block(max_distance = 4.5) is None:
+    if minescript.player_get_targeted_block(max_distance = 4) is None:
         return False, "NO_BLOCK_IN_REACH"
     #block.type being a string
     minescript.player_press_attack(True)
@@ -114,6 +116,16 @@ def break_block(block_type):
         except AttributeError:
             break
     minescript.player_press_attack(False)
+
+#turn of events:
+#look at a certain region of the world and get the blocks that is being searched for
+#get manhattan distance of every block, return manhattan distance of closest block AND that block's coordinates (index 1)
+#starts look at
+#coordinates get converted to target yaw and pitch
+#get current orientation
+#calculate how fast the camera should move per tick based on the distance from the current orientation
+#
+
 while True:
     blocks = block_region_magic("iron_ore")
     time.sleep(1)
