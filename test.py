@@ -2,8 +2,8 @@ from minescript import echo #type:ignore
 from java import JavaClass #type:ignore
 import time
 import minescript
-from mouse_movement import look_at
-from movement import block_region_magic, find_closest_block
+from legacy_implementation.mouse_movement import look_at
+from legacy_implementation.movement import block_region_magic, find_closest_block
 
 
 blocks = block_region_magic("iron_ore")
