@@ -50,12 +50,15 @@ def look_at(coordinates):
     target_yaw, target_pitch = coords_to_yaw_and_pitch(x,y,z)
     
     movement_per_tick = 0.4
-    #TODO: 
+
     current_yaw, current_pitch = minescript.player_orientation()
     while True:
         reached_target_yaw = False
         reached_target_pitch = False
         target_range = 1
+        #TODO: this breaks because, you know, fucking circles. you can't just substract or add like that.
+        #you need to know the direction first and use that. refer to the get_direction function above and your
+        #yaw_movement and pitch_movement below
         if current_pitch > target_pitch - target_range and current_pitch < target_pitch + target_range:
             reached_target_pitch = True
         if current_yaw > target_yaw - target_range and current_yaw < target_yaw + target_range:
@@ -76,6 +79,7 @@ def look_at(coordinates):
         print(current_pitch)
         current_yaw = get_orientation_inside_range(current_yaw)
         ####################################################################################
+        #TODO: change yaw_movement logic to use get_direction logic
         if target_yaw - current_yaw > 0:
             yaw_movement = movement_per_tick
         else:
