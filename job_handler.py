@@ -23,8 +23,8 @@ def find_entities(entity_type):
 entities = find_entities(mobs["zombie"])
 
 position = entities[0].position
-while True:
-    look_at(position)
+#while True:
+look_at(position)
     
 #then, once we know there's a zombie, get it's position, then look at it. even if the "look at it" function ain't the best
 #rn, who cares, you're here to enjoy yourself

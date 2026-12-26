@@ -52,7 +52,16 @@ def look_at(coordinates):
     movement_per_tick = 0.4
     #TODO: 
     current_yaw, current_pitch = minescript.player_orientation()
-    while int(target_yaw) != int(current_yaw) or int(target_pitch) != int(current_pitch):
+    while True:
+        reached_target_yaw = False
+        reached_target_pitch = False
+        target_range = 1
+        if current_pitch > target_pitch - target_range and current_pitch < target_pitch + target_range:
+            reached_target_pitch = True
+        if current_yaw > target_yaw - target_range and current_yaw < target_yaw + target_range:
+            reached_target_pitch = True
+        if reached_target_pitch or reached_target_yaw:
+            break
         ####################################################################################
         distance = abs(target_yaw - current_yaw)
         if distance > 10:
