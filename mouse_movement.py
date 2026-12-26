@@ -27,6 +27,16 @@ def get_orientation_inside_range(current_yaw):
             current_yaw -= 360
         
     return current_yaw
+
+def get_direction(source, dest):
+    if (dest - source) % 360 < 180:
+        # clockwise
+        return
+    else:
+        return
+        # anti-clockwise
+        
+
 #TODO: Fix.
 #HAHAHAHHAHA
 #well actually, I'll help you heheheh
